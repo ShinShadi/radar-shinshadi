@@ -1,1 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ShinShadi Radar | ألعاب فيديو • تقييمات • عروض SAR • ترفيه • PC • AI و 3D • سيارات</title>
+  <meta name="description" content="ShinShadi Radar — رادارك التكتيكي المباشر لأحدث أخبار ألعاب الفيديو مع دمج التكرار الذكي وترتيب الأهم الآن، تقييمات Metacritic و OpenCritic و Rotten Tomatoes و IMDb، عروض الألعاب بالريال السعودي، الترفيه والأنمي والمانهوا، الـ PC، الذكاء الاصطناعي والطباعة ثلاثية الأبعاد، والسيارات." />
+  <meta property="og:title" content="ShinShadi Radar | نبض الألعاب والتقنية والترفيه والسيارات" />
+  <meta property="og:description" content="أخبار ألعاب الفيديو بدون تكرار، رادارك الشخصي، عروض الألعاب بالريال السعودي، التقييمات العالمية، السينما والأنمي والمانجا والمانهوا، الـ PC، الذكاء الاصطناعي والطباعة 3D، والسيارات." />
+  <meta property="og:image" content="https://shinshadi-radar.vercel.app/images/og-brand.jpg?v=2" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./images/brand-icon.png?v=2" />
+  <link rel="shortcut icon" type="image/png" href="./images/brand-icon.png?v=2" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./images/brand-icon.png?v=2" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#060709" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ShinShadi Radar" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/css/styles.css" />
+</head>
+<body class="text-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-volt selection:text-obsidian">
 
+  <!-- Marathon Top Hazard Accent Line -->
+  <div class="h-1 w-full m-hazard"></div>
+
+  <!-- Breaking Radar HUD Ticker -->
+  <div class="bg-[#090B10] border-b border-volt/25 text-slate-100 text-xs sm:text-sm py-2 px-3">
+    <div class="max-w-7xl mx-auto flex items-center gap-3">
+      <div class="flex items-center gap-2 shrink-0 bg-volt text-obsidian px-2.5 py-0.5 font-black text-[11px] tracking-wide m-chamfer-sm">
+        <span class="relative flex h-2 w-2">
+          <span class="radar-pulse absolute inline-flex h-full w-full rounded-full bg-crimson opacity-90"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-crimson"></span>
+        </span>
+        <span>عاجل // RADAR</span>
+      </div>
+      <div class="ticker-wrap flex-1 min-w-0">
+        <div id="breakingTicker" class="ticker-track"></div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div title="تحديث تلقائي كل 5 دقائق لجميع الأخبار والتقييمات" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-volt/10 border border-volt/35 text-volt text-[11px] font-bold">
+          <span class="w-1.5 h-1.5 bg-volt animate-pulse"></span>
+          <span class="font-mono text-[10px] tracking-wider">SYNC</span>
+          <span id="nextRefreshCountdown" dir="ltr" class="font-mono text-white">05:00</span>
+        </div>
+        <button type="button" id="manualRefreshBtn" title="تحديث فوري للأخبار والتقييمات" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-panel hover:bg-volt hover:text-obsidian border border-slate-700 hover:border-volt text-slate-200 text-[11px] font-extrabold transition cursor-pointer">
+          <svg id="refreshIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          <span class="hidden md:inline">تحديث</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Marathon Tactical Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-900/15 dark:border-slate-800 shadow-lg shadow-black/25">
+    <!-- Pure Black Brand Bar -->
+    <div class="bg-black text-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 sm:py-3 flex flex-wrap md:flex-nowrap items-center justify-between gap-3 lg:gap-6">
+        <button type="button" id="brandHomeBtn" aria-label="ShinShadi Radar" class="flex items-center group focus:outline-none cursor-pointer shrink-0">
+          <img src="./images/brand-logo.png?v=3" alt="ShinShadi Radar" class="h-[52px] sm:h-[68px] lg:h-[74px] max-w-[54vw] sm:max-w-none w-auto object-contain select-none transition-transform duration-300 group-hover:scale-[1.02]" />
+        </button>
+
+        <!-- Tactical Search Input -->
+        <div class="order-3 md:order-2 w-full md:flex-1 md:max-w-md relative">
+          <input id="searchInput" type="search" placeholder="ابحث في الأخبار، التقييمات، العروض، AI، السيارات... (اضغط /)" class="w-full h-10 bg-[#0D1017] border border-slate-800 hover:border-slate-700 focus:border-volt text-slate-100 placeholder:text-slate-400 pr-10 pl-3 text-sm focus:outline-none transition" />
+          <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </div>
+
+        <!-- Command Actions -->
+        <div class="order-2 md:order-3 flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button type="button" id="openPublishBtn" class="inline-flex items-center gap-1.5 h-10 px-3 sm:px-4 bg-volt text-obsidian hover:bg-[#d8ff33] font-black text-xs sm:text-sm shadow-md shadow-volt/15 transition cursor-pointer m-chamfer-sm">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>
+            <span>نشر خبر</span>
+          </button>
+
+          <button type="button" id="openSourcesBtn" title="المصادر والإعدادات" class="h-10 w-10 inline-flex items-center justify-center bg-[#0D1017] hover:border-volt border border-slate-800 text-slate-200 hover:text-volt transition cursor-pointer">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>
+          </button>
+
+          <button type="button" id="openDevToolsBtn" title="تصدير قاعدة الأخبار JSON" class="hidden sm:inline-flex h-10 w-10 items-center justify-center bg-[#0D1017] hover:border-volt border border-slate-800 text-slate-200 hover:text-volt transition cursor-pointer">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"/></svg>
+          </button>
+
+          <button type="button" id="themeToggleBtn" title="تبديل المظهر (ليلي / معملي فاتح)" class="h-10 w-10 inline-flex items-center justify-center bg-[#0D1017] hover:border-volt border border-slate-800 text-slate-200 hover:text-volt transition cursor-pointer">
+            <svg id="sunIcon" class="w-4 h-4 sm:w-5 sm:h-5 hidden dark:block text-volt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg id="moonIcon" class="w-4 h-4 sm:w-5 sm:h-5 block dark:hidden text-volt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Category Navigation Bar -->
+    <div class="border-t border-slate-800/90 backdrop-blur-xl bg-white/95 dark:bg-[#0A0C12]/95">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 overflow-x-auto">
+        <div id="categoryTabs" class="flex items-center gap-1.5 sm:gap-2 shrink-0"></div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="bookmarksFilterBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold border border-slate-300 dark:border-slate-700 bg-white dark:bg-carbon text-slate-700 dark:text-slate-200 hover:border-volt transition cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-amber-500 dark:text-volt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+            <span>المحفوظات</span>
+            <span id="bookmarksCount" class="px-1.5 py-0.2 bg-slate-200 dark:bg-slate-800 text-[11px] font-mono">0</span>
+          </button>
+          <select id="sortSelect" class="bg-white dark:bg-carbon border border-slate-300 dark:border-slate-700 px-2.5 py-1.5 text-xs font-bold text-slate-800 dark:text-slate-200 focus:outline-none focus:border-volt cursor-pointer">
+            <option value="hot">الأهم الآن (الرادار الساخن)</option>
+            <option value="newest">الأحدث أولاً</option>
+            <option value="score">الأعلى تقييماً</option>
+            <option value="shared">الأكثر مشاركة</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contextual Sub-Filter Bar -->
+    <div id="subFilterBar" class="hidden border-t border-slate-200 dark:border-slate-800/70 bg-slate-100/80 dark:bg-[#080A0F]">
+      <div id="subFilterInner" class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto"></div>
+    </div>
+  </header>
+
+  <!-- Main Tactical Feed -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-7">
+
+    <!-- Telemetry Status Strip -->
+    <section class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-white dark:bg-carbon border border-slate-300 dark:border-slate-800 border-r-4 border-r-slate-950 dark:border-r-volt">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span dir="ltr" class="font-mono text-[11px] font-extrabold tracking-widest text-slate-950 dark:text-volt">SYS://LIVE_FEED</span>
+        <span class="text-slate-300 dark:text-slate-700">|</span>
+        <span id="lastUpdatedLabel" class="text-xs font-bold text-slate-600 dark:text-slate-300">جاري الاتصال بمصادر الأخبار والتقييمات...</span>
+      </div>
+      <div class="flex items-center gap-2 text-[11px] font-mono flex-wrap">
+        <span id="clusterStatsBadge" class="hidden px-2 py-0.5 bg-signal/15 text-sky-800 dark:text-signal border border-signal/40 font-bold font-sans"></span>
+        <button type="button" data-open-sources-modal id="sourcesHealthBadge" title="عرض حالة جميع المصادر أو كتم مصادر معينة" class="px-2 py-0.5 bg-slate-900 text-volt dark:bg-volt/10 dark:text-volt border border-volt/30 hover:border-volt font-bold cursor-pointer">SYNCING...</button>
+        <span class="hidden sm:inline-block px-2 py-0.5 bg-slate-200 dark:bg-panel text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700 font-bold">X + WHATSAPP READY</span>
+      </div>
+    </section>
+
+    <!-- Ratings Overview Banner (Shown inside Reviews Tab) -->
+    <section id="ratingsOverviewBanner" class="hidden"></section>
+
+    <!-- Dedicated Full-Page Views (My Radar & SAR Deals) -->
+    <section id="specialPageSection" class="hidden"></section>
+
+    <!-- Hero Featured Section -->
+    <section id="heroSection"></section>
+
+    <!-- Results Header -->
+    <div id="feedHeaderBar" class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-300 dark:border-slate-800 pb-3">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span class="w-2.5 h-2.5 bg-crimson dark:bg-volt inline-block"></span>
+        <h2 id="feedHeading" class="text-lg sm:text-xl font-black tracking-tight">الأهم الآن على الرادار</h2>
+        <span id="feedCount" class="text-xs font-mono font-extrabold px-2 py-0.5 bg-slate-950 text-volt dark:bg-volt dark:text-obsidian">0</span>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <div id="quickSortGroup" class="inline-flex items-center border border-slate-300 dark:border-slate-700 bg-white dark:bg-carbon p-0.5">
+          <button type="button" data-quick-sort="hot" class="px-2.5 py-1 text-[11px] font-black transition cursor-pointer">الأهم الآن</button>
+          <button type="button" data-quick-sort="newest" class="px-2.5 py-1 text-[11px] font-black transition cursor-pointer">الأحدث</button>
+        </div>
+        <button type="button" id="hideReadToggleBtn" class="px-2.5 py-1 text-[11px] font-extrabold border border-slate-300 dark:border-slate-700 bg-white dark:bg-carbon text-slate-600 dark:text-slate-300 transition cursor-pointer">إخفاء المقروء</button>
+      </div>
+    </div>
+
+    <!-- News / Ratings Grid (Banded or List) -->
+    <section id="newsGrid"></section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16 px-4 bg-white dark:bg-carbon border border-dashed border-slate-400 dark:border-slate-700">
+      <p class="font-mono text-xs text-crimson dark:text-volt mb-2">NO_SIGNAL_MATCH</p>
+      <p class="text-lg font-black text-slate-800 dark:text-slate-200 mb-2">لا توجد نتائج مطابقة للبحث الحالي</p>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">جرّب تغيير القسم أو مسح نص البحث أو إظهار الأخبار المقروءة.</p>
+      <button type="button" id="resetFiltersBtn" class="px-5 py-2 bg-slate-950 text-volt dark:bg-volt dark:text-obsidian font-black text-sm hover:opacity-90 cursor-pointer m-chamfer-sm">عرض جميع الأخبار</button>
+    </div>
+
+    <!-- Release Dates Calendar List -->
+    <section id="releasesSection" class="hidden space-y-4 pt-2"></section>
+  </main>
+
+  <!-- Marathon Industrial Footer -->
+  <footer class="border-t border-slate-800 mt-14 bg-black text-slate-400">
+    <div class="h-[2px] w-full bg-gradient-to-l from-volt via-signal to-crimson"></div>
+    <div class="max-w-7xl mx-auto py-7 px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+      <div class="flex items-center gap-3 flex-wrap justify-center sm:justify-start">
+        <img src="./images/brand-logo.png?v=3" alt="ShinShadi Radar" class="h-[44px] w-auto object-contain shrink-0" />
+        <span>•</span>
+        <span>IGN • GameSpot • Metacritic • OpenCritic • Rotten Tomatoes • IMDb • SAR Deals • Anime &amp; Manhwa • PC • AI &amp; 3D • Cars</span>
+      </div>
+      <div class="flex items-center gap-4 font-bold">
+        <button type="button" data-open-sources-modal class="hover:text-signal transition cursor-pointer">المصادر والإعدادات</button>
+        <button type="button" id="footerExportBtn" class="hover:text-volt transition cursor-pointer">تصدير البيانات (JSON)</button>
+        <button type="button" id="footerResetBtn" class="hover:text-crimson transition cursor-pointer">تحديث وإعادة تعيين</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Tactical Dock (< md) -->
+  <nav id="mobileDock" aria-label="التنقل السريع" class="mobile-dock md:hidden bg-[#060709]/92 border-t border-slate-800 text-slate-300">
+    <div class="grid grid-cols-5 h-16">
+      <button type="button" data-dock-cat="all" class="mobile-dock-btn flex flex-col items-center justify-center gap-1 text-[10px] font-black transition cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 12 18 6"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+        <span>الرادار</span>
+      </button>
+      <button type="button" data-dock-cat="reviews" class="mobile-dock-btn flex flex-col items-center justify-center gap-1 text-[10px] font-black transition cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>التقييمات</span>
+      </button>
+      <button type="button" data-dock-cat="deals" class="mobile-dock-btn flex flex-col items-center justify-center gap-1 text-[10px] font-black transition cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        <span>العروض</span>
+      </button>
+      <button type="button" data-dock-cat="myradar" class="mobile-dock-btn relative flex flex-col items-center justify-center gap-1 text-[10px] font-black transition cursor-pointer">
+        <span id="dockUnreadBadge" class="hidden absolute top-1.5 right-3 min-w-[16px] h-4 px-1 rounded-full bg-crimson text-white font-mono text-[9px] font-black flex items-center justify-center">0</span>
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>راداري</span>
+      </button>
+      <button type="button" data-open-sources-modal class="mobile-dock-btn flex flex-col items-center justify-center gap-1 text-[10px] font-black text-slate-400 hover:text-volt transition cursor-pointer">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>
+        <span>المصادر</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Article & Review Reader Modal -->
+  <div id="articleModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-black/85 backdrop-blur-sm">
+    <div id="articleModalDialog" class="relative w-full max-w-3xl max-h-[93vh] overflow-y-auto bg-white dark:bg-carbon border border-slate-300 dark:border-volt/40 shadow-2xl reader-scale-md">
+      <div id="articleModalContent"></div>
+    </div>
+  </div>
+
+  <!-- Sources & Settings Modal -->
+  <div id="sourcesModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-black/85 backdrop-blur-sm">
+    <div class="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white dark:bg-carbon border border-slate-300 dark:border-volt/40 shadow-2xl">
+      <div id="sourcesModalContent"></div>
+    </div>
+  </div>
+
+  <!-- Smart Share Studio Modal (X & WhatsApp) -->
+  <div id="shareModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+    <div class="w-full max-w-lg bg-white dark:bg-carbon border border-slate-300 dark:border-volt/40 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#090B10]">
+        <div>
+          <p dir="ltr" class="font-mono text-[10px] font-bold text-crimson dark:text-volt tracking-widest">BROADCAST // SHARE STUDIO</p>
+          <h3 class="font-black text-base">استوديو النشر الفوري (X و واتساب)</h3>
+        </div>
+        <button type="button" id="closeShareModalBtn" class="p-1.5 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-400 cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 dark:bg-[#060709] border border-slate-200 dark:border-slate-800">
+          <button type="button" id="shareTabX" class="flex items-center justify-center gap-2 py-2 text-sm font-black transition cursor-pointer">
+            <span>منصة X</span>
+          </button>
+          <button type="button" id="shareTabWA" class="flex items-center justify-center gap-2 py-2 text-sm font-black transition cursor-pointer">
+            <span>واتساب</span>
+          </button>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="shareTextArea" class="text-xs font-bold text-slate-600 dark:text-slate-300">النص الجاهز للنشر (قابل للتعديل)</label>
+            <span id="shareCharCount" class="text-xs font-mono text-slate-400">0 / 280</span>
+          </div>
+          <textarea id="shareTextArea" rows="6" class="w-full bg-slate-50 dark:bg-[#060709] border border-slate-300 dark:border-slate-700 p-3 text-sm leading-relaxed focus:outline-none focus:border-volt"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <a id="shareLaunchLink" href="https://twitter.com/intent/tweet" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-4 font-black text-sm transition m-chamfer-sm">
+            <span id="shareLaunchLabel">نشر على X الآن</span>
+          </a>
+          <button type="button" id="shareCopyBtn" class="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 bg-slate-200 dark:bg-panel hover:bg-slate-300 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold text-sm transition cursor-pointer">
+            <span>نسخ النص</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Publish Modal -->
+  <div id="publishModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+    <div class="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-white dark:bg-carbon border border-slate-300 dark:border-volt/40 shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#090B10]">
+        <div>
+          <p dir="ltr" class="font-mono text-[10px] font-bold text-crimson dark:text-volt tracking-widest">DISPATCH // NEW ENTRY</p>
+          <h3 class="font-black text-base">إضافة خبر جديد في ShinShadi Radar</h3>
+        </div>
+        <button type="button" id="closePublishModalBtn" class="p-1.5 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-400 cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="publishForm" class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="newCat" class="block text-xs font-bold mb-1">القسم الرئيسي</label>
+            <select id="newCat" required class="w-full bg-slate-50 dark:bg-[#060709] border border-slate-300 dark:border-slate-700 p-2.5 text-sm font-bold">
+              <option value="gaming">ألعاب فيديو</option>
+              <option value="entertainment">ترفيه (سينما • أنمي • مانجا • مانهوا)</option>
+              <option value="pc">PC</option>
+              <option value="ai3d">الذكاء الاصطناعي والطباعة ثلاثية الأبعاد (AI &amp; 3D)</option>
+              <option value="cars">سيارات</option>
+              <option value="reviews">تقييمات الألعاب والسينما (قسم مستقل)</option>
+            </select>
+          </div>
+          <div>
+            <label for="newScore" class="block text-xs font-bold mb-1">التقييم (اختياري — مثال: 92)</label>
+            <input id="newScore" type="number" min="0" max="100" step="0.1" placeholder="مثال: 92 من 100" class="w-full bg-slate-50 dark:bg-[#060709] border border-slate-300 dark:border-slate-700 p-2.5 text-sm font-mono" />
+          </div>
+        </div>
+        <div class="flex items-center">
+          <label class="inline-flex items-center gap-2 text-sm font-bold cursor-pointer">
+            <input id="newBreaking" type="checkbox" class="w-4 h-4 accent-crimson" />
+            <span>خبر عاجل (يظهر في شريط الرادار العلوي)</span>
+          </label>
+        </div>
+        <div>
+          <label for="newTitle" class="block text-xs font-bold mb-1">عنوان الخبر</label>
+          <input id="newTitle" type="text" required placeholder="مثال: الكشف عن موعد إطلاق لعبة Marathon الجديدة..." class="w-full bg-slate-50 dark:bg-[#060709] border border-slate-300 dark:border-slate-700 p-2.5 text-sm" />
+        </div>
+        <div>
+          <label for="newExcerpt" class="block text-xs font-bold mb-1">ملخص سريع (للبطاقة والمشاركة على X وواتساب)</label>
+          <textarea id="newExcerpt" rows="2" required placeholder="ملخص جذاب ومختصر..." class="w-full bg-slate-50 dark:bg-[#060709] border border-slate-300 dark:border-slate-700 p-2.5 text-sm"></textarea>
+        </div>
+        <div>
+          <label for="newBody" class="block text-xs font-bold mb-1">تفاصيل الخبر</label>
+          <textarea id="newBody" rows="4" required placeholder="اكتب التفاصيل الكاملة هنا..." class="w-full bg-slate-50 dark:bg-[#060709] border border-slate-300 dark:border-slate-700 p-2.5 text-sm"></textarea>
+        </div>
+        <div>
+          <label for="newTags" class="block text-xs font-bold mb-1">الوسوم (مفصولة بفاصلة)</label>
+          <input id="newTags" type="text" placeholder="مثال: Marathon, ألعاب, تقييم" class="w-full bg-slate-50 dark:bg-[#060709] border border-slate-300 dark:border-slate-700 p-2.5 text-sm" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancelPublishBtn" class="px-4 py-2 bg-slate-200 dark:bg-panel text-sm font-bold cursor-pointer">إلغاء</button>
+          <button type="submit" class="px-5 py-2 bg-slate-950 text-volt dark:bg-volt dark:text-obsidian text-sm font-black cursor-pointer m-chamfer-sm">نشر في الرادار</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tactical Toast Notification -->
+  <div id="toast" class="fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden items-center gap-2 px-4 py-2.5 bg-obsidian border border-volt text-volt text-sm font-black shadow-2xl m-chamfer-sm">
+    <span class="w-2 h-2 bg-volt"></span>
+    <span id="toastMsg">تم التحديث بنجاح</span>
+  </div>
+
+  <!-- Floating Back-to-Top Button -->
+  <button
+    id="backToTopBtn"
+    type="button"
+    aria-label="العودة إلى بداية الصفحة"
+    title="العودة إلى الأعلى"
+    class="back-to-top-btn w-12 h-12 flex items-center justify-center bg-slate-950/95 dark:bg-[#0D1016]/92 backdrop-blur-md border border-volt/60 text-volt hover:bg-volt hover:text-obsidian hover:border-volt shadow-2xl shadow-black/50 m-chamfer-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-volt/80"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true">
+      <path d="M12 19V5" />
+      <path d="m5 12 7-7 7 7" />
+    </svg>
+  </button>
+
+  <script type="module" src="./assets/js/app.js"></script>
+</body>
+</html>

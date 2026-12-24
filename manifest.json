@@ -1,0 +1,19 @@
+{
+  "name": "ShinShadi Radar",
+  "short_name": "ShinShadi",
+  "description": "رادارك التكتيكي المباشر لأحدث أخبار ألعاب الفيديو والتقييمات والترفيه والـ PC والسيارات.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#060709",
+  "theme_color": "#060709",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "./images/brand-icon.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
