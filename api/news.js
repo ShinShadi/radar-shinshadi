@@ -2294,12 +2294,18 @@ export async function GET(request) {
       : RSS_FEEDS;
 
     const tasks = [
-      ...selectedFeeds.map((f) => ({ name: f.source, run: () => fetchRssFeed(f) })),
-      { name: 'Metacritic Games', run: () => fetchMetacritic('games') },
-      { name: 'Metacritic Movies', run: () => fetchMetacritic('movies') },
-      { name: 'OpenCritic', run: () => fetchOpenCritic() },
-      { name: 'Rotten Tomatoes', run: () => fetchRottenTomatoes() },
-      { name: 'IMDb', run: () => fetchIMDbRatings() },
+      ...selectedFeeds.map((f) => ({
+        name: f.source,
+        category: f.category,
+        subCategory: f.subCategory,
+        isArabic: /[\u0600-\u06FF]|true-gaming|vga4a|arabhardware|arabgt|almuraba|tech-wd/i.test(`${f.source} ${f.url}`),
+        run: () => fetchRssFeed(f),
+      })),
+      { name: 'Metacritic Games', category: 'reviews', subCategory: 'game-review', isArabic: false, run: () => fetchMetacritic('games') },
+      { name: 'Metacritic Movies', category: 'reviews', subCategory: 'cinema-review', isArabic: false, run: () => fetchMetacritic('movies') },
+      { name: 'OpenCritic', category: 'reviews', subCategory: 'game-review', isArabic: false, run: () => fetchOpenCritic() },
+      { name: 'Rotten Tomatoes', category: 'reviews', subCategory: 'cinema-review', isArabic: false, run: () => fetchRottenTomatoes() },
+      { name: 'IMDb', category: 'reviews', subCategory: 'cinema-review', isArabic: false, run: () => fetchIMDbRatings() },
     ];
 
     const [settled, releases] = await Promise.all([
@@ -2312,13 +2318,31 @@ export async function GET(request) {
 
     let sourcesOk = 0;
     const collected = [];
+    const sourcesStatus = [];
 
     settled.forEach((res, idx) => {
+      const t = tasks[idx];
       if (res.status === 'fulfilled') {
         sourcesOk += 1;
         collected.push(...res.value);
+        sourcesStatus.push({
+          name: t.name,
+          category: t.category,
+          subCategory: t.subCategory || '',
+          ok: true,
+          count: res.value.length,
+          isArabic: Boolean(t.isArabic),
+        });
       } else {
-        console.error(`[api/news] Failed source ${tasks[idx].name}:`, res.reason?.message || res.reason);
+        console.error(`[api/news] Failed source ${t.name}:`, res.reason?.message || res.reason);
+        sourcesStatus.push({
+          name: t.name,
+          category: t.category,
+          subCategory: t.subCategory || '',
+          ok: false,
+          count: 0,
+          isArabic: Boolean(t.isArabic),
+        });
       }
     });
 
@@ -2345,8 +2369,12 @@ export async function GET(request) {
       return true;
     });
 
-    // Cluster overlapping/duplicate news across sources and compute Hot Radar Score
-    const { articles: clusteredArticles, stats: clusterStats } = clusterAndScoreArticles(verifiedArticles);
+    // Cluster overlapping/duplicate news across sources and compute Hot Radar Score + Trending Topics
+    const {
+      articles: clusteredArticles,
+      trendingTopics,
+      stats: clusterStats,
+    } = clusterAndScoreArticles(verifiedArticles);
 
     if (!reviewsOnly) {
       const newsByHot = clusteredArticles
@@ -2391,8 +2419,10 @@ export async function GET(request) {
         only: reviewsOnly ? 'reviews' : 'all',
         sourcesOk,
         sourcesTotal: tasks.length,
+        sourcesStatus,
         clusteredCount: clusterStats.clusteredCount,
         multiSourceStories: clusterStats.multiSourceStories,
+        trendingTopics: trendingTopics || [],
         translationMode: trStats.mode,
         translatedCount: trStats.translatedCount,
         cachedTranslations: trStats.cachedHits,

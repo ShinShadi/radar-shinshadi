@@ -594,15 +594,20 @@ export function clusterAndScoreArticles(articles, nowMs = Date.now()) {
   }));
 
   if (newsArticles.length <= 1) {
-    const singleNews = newsArticles.map((art) => ({
-      ...art,
-      clusterSize: 1,
-      sourceCount: 1,
-      clusterSources: [],
-      hotScore: computeHotScore(art, null, nowMs),
-    }));
+    const singleNews = newsArticles.map((art) => {
+      const p = extractClusterProfile(art);
+      return {
+        ...art,
+        clusterSize: 1,
+        sourceCount: 1,
+        clusterSources: [],
+        topics: collectTopicsForMembers([0], [p], art.category),
+        hotScore: computeHotScore(art, null, nowMs),
+      };
+    });
     return {
       articles: [...singleNews, ...scoredReviews],
+      trendingTopics: extractTrendingTopics(singleNews, nowMs),
       stats: {
         inputNewsCount: newsArticles.length,
         outputNewsCount: singleNews.length,
@@ -748,6 +753,7 @@ export function clusterAndScoreArticles(articles, nowMs = Date.now()) {
       leadArt.latestDateLabel = latestDateLabel;
     }
     leadArt.tags = Array.from(mergedTags).slice(0, 4);
+    leadArt.topics = collectTopicsForMembers(memberIndices, profiles, leadArt.category);
     leadArt.hotScore = computeHotScore(
       leadArt,
       Array.from(uniqueSourceTimestamps.values()),
@@ -764,8 +770,11 @@ export function clusterAndScoreArticles(articles, nowMs = Date.now()) {
     return tb - ta;
   });
 
+  const trendingTopics = extractTrendingTopics(mergedNews, nowMs);
+
   return {
     articles: combined,
+    trendingTopics,
     stats: {
       inputNewsCount: newsArticles.length,
       outputNewsCount: mergedNews.length,
@@ -774,3 +783,185 @@ export function clusterAndScoreArticles(articles, nowMs = Date.now()) {
     },
   };
 }
+
+const ENTITY_METADATA = {
+  gta_vi: { label: 'GTA VI', category: 'gaming', weight: 1.0 },
+  gta_v: { label: 'GTA V', category: 'gaming', weight: 0.75 },
+  silksong: { label: 'Hollow Knight: Silksong', category: 'gaming', weight: 1.0 },
+  elden_ring: { label: 'Elden Ring', category: 'gaming', weight: 0.95 },
+  switch_2: { label: 'Nintendo Switch 2', category: 'gaming', weight: 0.95 },
+  ps5_pro: { label: 'PlayStation 5 Pro', category: 'gaming', weight: 0.9 },
+  ps6: { label: 'PlayStation 6', category: 'gaming', weight: 0.9 },
+  steam_deck: { label: 'Steam Deck', category: 'pc', weight: 0.85 },
+  xbox_game_pass: { label: 'Xbox Game Pass', category: 'gaming', weight: 0.8 },
+  ps_plus: { label: 'PlayStation Plus', category: 'gaming', weight: 0.8 },
+  resident_evil: { label: 'Resident Evil', category: 'gaming', weight: 0.95 },
+  cyberpunk_2077: { label: 'Cyberpunk 2077', category: 'gaming', weight: 0.9 },
+  half_life_3: { label: 'Half-Life 3', category: 'gaming', weight: 1.0 },
+  witcher_4: { label: 'The Witcher 4', category: 'gaming', weight: 0.95 },
+  elder_scrolls_6: { label: 'Elder Scrolls VI', category: 'gaming', weight: 0.95 },
+  forza_horizon: { label: 'Forza Horizon', category: 'gaming', weight: 0.85 },
+  monster_hunter: { label: 'Monster Hunter', category: 'gaming', weight: 0.9 },
+  final_fantasy: { label: 'Final Fantasy', category: 'gaming', weight: 0.9 },
+  zelda: { label: 'The Legend of Zelda', category: 'gaming', weight: 0.95 },
+  call_of_duty: { label: 'Call of Duty', category: 'gaming', weight: 0.85 },
+  battlefield: { label: 'Battlefield', category: 'gaming', weight: 0.85 },
+  assassins_creed: { label: "Assassin's Creed", category: 'gaming', weight: 0.85 },
+  path_of_exile_2: { label: 'Path of Exile 2', category: 'gaming', weight: 0.85 },
+  world_of_warcraft: { label: 'World of Warcraft', category: 'gaming', weight: 0.8 },
+  marathon_game: { label: 'Marathon', category: 'gaming', weight: 0.9 },
+  arc_raiders: { label: 'Arc Raiders', category: 'gaming', weight: 0.85 },
+  the_game_awards: { label: 'The Game Awards', category: 'gaming', weight: 0.7 },
+  unreal_engine_5: { label: 'Unreal Engine 5', category: 'pc', weight: 0.8 },
+  windows_11: { label: 'Windows 11', category: 'pc', weight: 0.75 },
+  rtx_5090: { label: 'NVIDIA RTX 5090', category: 'pc', weight: 0.95 },
+  rtx_5080: { label: 'NVIDIA RTX 5080', category: 'pc', weight: 0.9 },
+  rtx_5070: { label: 'NVIDIA RTX 5070', category: 'pc', weight: 0.9 },
+  rtx_5060: { label: 'NVIDIA RTX 5060', category: 'pc', weight: 0.85 },
+  rx_9070: { label: 'AMD RX 9070', category: 'pc', weight: 0.9 },
+  chatgpt: { label: 'ChatGPT', category: 'ai3d', weight: 0.9 },
+  gpt_5: { label: 'GPT-5', category: 'ai3d', weight: 0.95 },
+  claude_ai: { label: 'Claude AI', category: 'ai3d', weight: 0.95 },
+  gemini_ai: { label: 'Gemini AI', category: 'ai3d', weight: 0.95 },
+  deepseek: { label: 'DeepSeek', category: 'ai3d', weight: 0.9 },
+  midjourney: { label: 'Midjourney', category: 'ai3d', weight: 0.85 },
+  sora_ai: { label: 'Sora AI', category: 'ai3d', weight: 0.85 },
+  grok_ai: { label: 'Grok AI', category: 'ai3d', weight: 0.8 },
+  bambu_lab: { label: 'Bambu Lab', category: 'ai3d', weight: 0.95 },
+  prusa: { label: 'Prusa 3D', category: 'ai3d', weight: 0.85 },
+  creality: { label: 'Creality 3D', category: 'ai3d', weight: 0.85 },
+  elegoo: { label: 'Elegoo 3D', category: 'ai3d', weight: 0.8 },
+  anycubic: { label: 'Anycubic 3D', category: 'ai3d', weight: 0.8 },
+  one_piece: { label: 'One Piece', category: 'entertainment', weight: 0.95 },
+  jujutsu_kaisen: { label: 'Jujutsu Kaisen', category: 'entertainment', weight: 0.9 },
+  demon_slayer: { label: 'Demon Slayer', category: 'entertainment', weight: 0.9 },
+  solo_leveling: { label: 'Solo Leveling', category: 'entertainment', weight: 0.95 },
+  attack_on_titan: { label: 'Attack on Titan', category: 'entertainment', weight: 0.85 },
+  chainsaw_man: { label: 'Chainsaw Man', category: 'entertainment', weight: 0.85 },
+  dragon_ball: { label: 'Dragon Ball', category: 'entertainment', weight: 0.85 },
+  dune_3: { label: 'Dune: Part Three', category: 'entertainment', weight: 0.9 },
+  avengers_doomsday: { label: 'Avengers: Doomsday', category: 'entertainment', weight: 0.9 },
+  spider_man: { label: 'Spider-Man', category: 'entertainment', weight: 0.85 },
+  star_wars: { label: 'Star Wars', category: 'entertainment', weight: 0.85 },
+  playstation: { label: 'PlayStation', category: 'gaming', weight: 0.65 },
+  xbox: { label: 'Xbox', category: 'gaming', weight: 0.65 },
+  nintendo: { label: 'Nintendo', category: 'gaming', weight: 0.65 },
+  valve_steam: { label: 'Steam & Valve', category: 'pc', weight: 0.65 },
+  rockstar: { label: 'Rockstar Games', category: 'gaming', weight: 0.65 },
+  ubisoft: { label: 'Ubisoft', category: 'gaming', weight: 0.6 },
+  capcom: { label: 'Capcom', category: 'gaming', weight: 0.65 },
+  fromsoftware: { label: 'FromSoftware', category: 'gaming', weight: 0.7 },
+  nvidia: { label: 'NVIDIA', category: 'pc', weight: 0.65 },
+  amd: { label: 'AMD', category: 'pc', weight: 0.65 },
+  intel: { label: 'Intel', category: 'pc', weight: 0.6 },
+  openai: { label: 'OpenAI', category: 'ai3d', weight: 0.7 },
+  anthropic: { label: 'Anthropic', category: 'ai3d', weight: 0.7 },
+  google: { label: 'Google AI', category: 'ai3d', weight: 0.6 },
+  tesla: { label: 'Tesla', category: 'cars', weight: 0.75 },
+  porsche: { label: 'Porsche', category: 'cars', weight: 0.75 },
+  ferrari: { label: 'Ferrari', category: 'cars', weight: 0.75 },
+  lamborghini: { label: 'Lamborghini', category: 'cars', weight: 0.75 },
+  bmw: { label: 'BMW', category: 'cars', weight: 0.7 },
+  mercedes: { label: 'Mercedes-Benz', category: 'cars', weight: 0.7 },
+  toyota: { label: 'Toyota', category: 'cars', weight: 0.7 },
+  hyundai: { label: 'Hyundai', category: 'cars', weight: 0.7 },
+  ford: { label: 'Ford', category: 'cars', weight: 0.65 },
+  byd: { label: 'BYD', category: 'cars', weight: 0.75 },
+};
+
+function collectTopicsForMembers(memberIndices, profiles, fallbackCategory) {
+  const seen = new Set();
+  const out = [];
+  for (const idx of memberIndices) {
+    const p = profiles[idx];
+    for (const key of [...p.specificEntities, ...p.broadEntities]) {
+      if (key.startsWith('dyn:') || seen.has(key)) continue;
+      const meta = ENTITY_METADATA[key];
+      if (!meta) continue;
+      seen.add(key);
+      out.push({ key, label: meta.label, category: meta.category || fallbackCategory });
+      if (out.length >= 4) return out;
+    }
+  }
+  return out;
+}
+
+/**
+ * Compute trending topics across all 6 verticals using 24-hour half-life freshness decay,
+ * diminishing per-source repetition weight (0.5^i), and 48-hour hourly pulse bins.
+ */
+export function extractTrendingTopics(clusteredNews, nowMs = Date.now()) {
+  const bucketMap = new Map();
+
+  for (const art of clusteredNews || []) {
+    if (art.category === 'reviews') continue;
+    const topics = Array.isArray(art.topics) && art.topics.length > 0
+      ? art.topics
+      : collectTopicsForMembers([0], [extractClusterProfile(art)], art.category);
+    if (!topics.length) continue;
+
+    // Collect timestamps + unique sources across this clustered story
+    const storyEvents = [
+      {
+        source: String(art.source || '').toLowerCase(),
+        ts: new Date(art.publishedAt || art.date || nowMs).getTime(),
+      },
+      ...(art.clusterSources || []).map((cs) => ({
+        source: String(cs.source || '').toLowerCase(),
+        ts: new Date(cs.publishedAt || art.publishedAt || nowMs).getTime(),
+      })),
+    ].filter((e) => Number.isFinite(e.ts));
+
+    for (const t of topics) {
+      let entry = bucketMap.get(t.key);
+      if (!entry) {
+        entry = {
+          key: t.key,
+          label: t.label,
+          category: t.category || art.category,
+          weight: ENTITY_METADATA[t.key]?.weight || 0.7,
+          articleCount: 0,
+          sources: new Set(),
+          sourceHits: new Map(),
+          pulseBins: new Array(48).fill(0),
+          score: 0,
+          latestTs: 0,
+        };
+        bucketMap.set(t.key, entry);
+      }
+
+      entry.articleCount += 1;
+      for (const ev of storyEvents) {
+        if (ev.source) entry.sources.add(ev.source);
+        if (ev.ts > entry.latestTs) entry.latestTs = ev.ts;
+
+        const ageHours = Math.max(0, (nowMs - ev.ts) / 3600000);
+        if (ageHours < 48) {
+          const binIdx = Math.max(0, Math.min(47, 47 - Math.floor(ageHours)));
+          entry.pulseBins[binIdx] += 1;
+        }
+
+        const prevHits = entry.sourceHits.get(ev.source) || 0;
+        entry.sourceHits.set(ev.source, prevHits + 1);
+        const repFactor = Math.pow(0.5, prevHits);
+        const decay = Math.pow(0.5, ageHours / 24);
+        entry.score += entry.weight * decay * repFactor;
+      }
+    }
+  }
+
+  return Array.from(bucketMap.values())
+    .map((entry) => ({
+      key: entry.key,
+      label: entry.label,
+      category: entry.category,
+      count: entry.articleCount,
+      sourceCount: Math.max(1, entry.sources.size),
+      score: Number(entry.score.toFixed(3)),
+      pulseBins: entry.pulseBins,
+      latestPublishedAt: entry.latestTs ? new Date(entry.latestTs).toISOString() : new Date(nowMs).toISOString(),
+    }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 14);
+}
+

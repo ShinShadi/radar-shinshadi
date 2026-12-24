@@ -8,7 +8,10 @@ on:
     paths:
       - "index.html"
       - "api/**"
+      - "assets/**"
+      - "src/**"
       - "images/**"
+      - "tailwind.config.cjs"
       - "manifest.json"
       - "package.json"
       - "package-lock.json"
@@ -30,6 +33,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      - name: Install dependencies and build CSS
+        run: |
+          npm ci
+          npm run build
 
       - name: Deploy to Vercel Production
         env:
