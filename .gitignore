@@ -1,0 +1,9 @@
+node_modules/
+.vercel/
+.DS_Store
+*.log
+ios/ShinShadiRadar/build/
+ios/ShinShadiRadar/Payload/
+ios/ShinShadiRadar/*.ipa
+ios/ShinShadiRadar/ShinShadiRadar.xcodeproj/xcuserdata/
+ios/ShinShadiRadar/ShinShadiRadar.xcodeproj/project.xcworkspace/xcuserdata/
